@@ -1,4 +1,4 @@
- """Schedule: dictionary-backed collection of ScheduleItem objects."""
+"""Schedule: dictionary-backed collection of ScheduleItem objects."""
 
 import csv
 
