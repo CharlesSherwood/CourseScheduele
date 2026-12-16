@@ -18,6 +18,7 @@ class ScheduleItem:
         cap_enrl: Enrollment capacity.
         instructor: Instructor as "Surname,Given name(s)".
     """
+
     subject: str
     catalog: str
     section: str

@@ -103,3 +103,55 @@ class Schedule:
         """Return the item for a complete key, or None. Average O(1)."""
         key = (subject.strip().upper(), catalog.strip(), section.strip().upper())
         return self._entries.get(key)
+
+    def search(self, subject="", catalog="", section="", surname=""):
+        """Return matching sections, sorted. Blank criteria are ignored.
+
+        All supplied criteria must match (logical AND) by equality, not
+        prefix. Subject, section and surname are case-insensitive.
+        A complete key uses the dictionary; anything else scans all
+        entries, which is O(N).
+
+        Raises:
+            ValueError: If every criterion is blank.
+        """
+        subject = subject.strip().upper()
+        catalog = catalog.strip()
+        section = section.strip().upper()
+        surname = surname.strip().casefold()
+
+        if not (subject or catalog or section or surname):
+            raise ValueError("Enter at least one search criterion.")
+
+        if subject and catalog and section:
+            item = self._entries.get((subject, catalog, section))
+            candidates = [item] if item else []
+        else:
+            candidates = list(self._entries.values())
+
+        matches = []
+        for item in candidates:
+            key_subject, key_catalog, key_section = item.get_key()
+            if subject and key_subject != subject:
+                continue
+            if catalog and key_catalog != catalog:
+                continue
+            if section and key_section != section:
+                continue
+            if surname and item.instructor_surname() != surname:
+                continue
+            matches.append(item)
+        return self._sorted(matches)
+
+    def get_all(self):
+        """Return every section sorted by subject, catalog, section, instructor."""
+        return self._sorted(self._entries.values())
+
+    @staticmethod
+    def _sorted(items):
+        """Sort items; numeric catalogs sort by value (60 before 101)."""
+        def sort_key(item):
+            subject, catalog, section = item.get_key()
+            catalog_key = (0, int(catalog), "") if catalog.isdigit() else (1, 0, catalog)
+            return (subject, catalog_key, section, item.instructor.casefold())
+        return sorted(items, key=sort_key)
